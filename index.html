@@ -155,20 +155,81 @@
     }
     .live-dot { animation: pulse-soft 2s ease-in-out infinite; }
 
+    /* ============= TOAST V7 (avec undo + barre progression + safe-area) ============= */
     .toast {
       position: fixed;
-      bottom: 24px;
+      bottom: calc(24px + env(safe-area-inset-bottom, 0px));
       left: 50%;
       transform: translateX(-50%);
       background: var(--ink);
       color: var(--paper);
-      padding: 12px 20px;
+      padding: 12px 16px 14px 20px;
       font-size: 13px;
       font-weight: 500;
       z-index: 60;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.15);
-      max-width: 90vw;
-      text-align: center;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+      max-width: 92vw;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 280px;
+      overflow: hidden;
+    }
+    .toast-message { flex: 1; }
+    .toast-undo {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.3);
+      color: #fef2f2;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: 'IBM Plex Mono', monospace;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    .toast-undo:hover, .toast-undo:active {
+      background: rgba(255,255,255,0.15);
+      border-color: rgba(255,255,255,0.6);
+    }
+    .toast-progress {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      height: 2px;
+      background: var(--ok);
+      animation: toast-countdown 5s linear forwards;
+    }
+    @keyframes toast-countdown {
+      from { width: 100%; }
+      to { width: 0%; }
+    }
+
+    /* Ligne en attente de confirmation (pending resolve) */
+    tr.row-pending {
+      opacity: 0.65;
+      background: #f0fdf4;
+    }
+    .alert-card.is-pending {
+      opacity: 0.7;
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+      position: relative;
+    }
+    .pending-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      color: var(--ok);
+      background: white;
+      border: 1px solid #bbf7d0;
+      padding: 2px 8px;
+      text-transform: uppercase;
     }
 
     .depot-block {
@@ -444,16 +505,21 @@
     }
     .relance-option + .relance-option { margin-top: -1px; }
 
-    /* Bouton "Résolue" (2e clic) */
+   /* V7 : Bouton "Résoudre" vert plein dès repos */
     .action-btn.action-resolve {
-      background: #fffbeb;
-      border-color: #e7d9b5;
-      color: #92702a;
-    }
-    .action-btn.action-resolve:hover {
       background: var(--ok);
       border-color: var(--ok);
       color: white;
+      font-weight: 600;
+    }
+    .action-btn.action-resolve:hover,
+    .action-btn.action-resolve:active {
+      background: #166534;
+      border-color: #166534;
+      color: white;
+    }
+    .action-btn.action-resolve svg {
+      stroke-width: 2.5;
     }
 
     /* KPI bar V6 : grille 4 colonnes desktop */
@@ -593,8 +659,9 @@
                 <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
               </button>
               <button x-show="a.status === 'engaged'" @click.stop="markResolved(a)" class="action-btn action-resolve" title="Marquer comme résolue">
-                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/><polyline points="14 6 5.5 14.5 2 11" opacity="0.5"/></svg>
-              </button>
+                 <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/><polyline points="14 6 5.5 14.5 2 11" opacity="0.5"/></svg>
+                 <span>Résoudre</span>
+             </button>
             </div>
           </div>
         </template>
@@ -700,7 +767,10 @@
                     </span>
                   </td>
                   <td class="py-2.5 pr-4 cursor-pointer" @click="selected = a">
-                    <div class="font-medium subject-text" x-text="a.subject"></div>
+                    <div class="font-medium subject-text flex items-center gap-2">
+                      <span x-text="a.subject"></span>
+                      <span x-show="isPending(a)" class="pending-badge">En attente</span>
+                    </div>
                     <div class="text-xs text-ink-muted" x-text="a.subjectMeta"></div>
                   </td>
                   <td class="py-2.5 pr-4 cursor-pointer" @click="selected = a">
@@ -713,7 +783,10 @@
                       <a :href="'tel:' + a.tel.replaceAll(' ', '')" class="action-btn"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg></a>
                       <button @click="emailAlert(a)" class="action-btn"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></button>
                       <button x-show="a.status === 'open'" @click="askEngage(a)" class="action-btn action-treated" title="Engager"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></button>
-                        <button x-show="a.status === 'engaged'" @click="markResolved(a)" class="action-btn action-resolve" title="Résoudre"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/><polyline points="14 6 5.5 14.5 2 11" opacity="0.5"/></svg></button>
+                        <button x-show="a.status === 'engaged'" @click="markResolved(a)" class="action-btn action-resolve" title="Résoudre">
+                            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/><polyline points="14 6 5.5 14.5 2 11" opacity="0.5"/></svg>
+                            <span>Résoudre</span>
+                          </button>
                     </div>
                     <button x-show="a.status === 'resolved'" @click="undoResolved(a)" class="action-btn">Annuler</button>
                   </td>
@@ -727,10 +800,11 @@
             <template x-for="a in nextAlerts" :key="a.id">
               <div class="alert-card" :class="cardClass(a)">
                 <div class="flex items-start justify-between gap-3 mb-2">
-                  <div class="flex items-center gap-2">
+                  <div class="flex items-center gap-2 flex-wrap">
                     <span class="font-mono text-[11px] tabular font-semibold w-5" :style="`color:${prioColor(a.prio)}`" x-text="a.prio"></span>
                     <span class="w-1.5 h-1.5 rounded-full" :style="`background:${typeColor(a.type)}`"></span>
                     <span class="text-[10px] uppercase tracking-wider font-medium text-ink-muted" x-text="typeShort(a.type)"></span>
+                    <span x-show="isPending(a)" class="pending-badge">En attente</span>
                   </div>
                   <span class="text-base font-semibold tabular text-accent" x-text="formatEUR(a.cost)"></span>
                 </div>
@@ -751,8 +825,9 @@
                   <button x-show="a.status === 'open'" @click="askEngage(a)" class="action-btn action-treated" style="flex: 0 0 auto;">
                     <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
                   </button>
-                  <button x-show="a.status === 'engaged'" @click="markResolved(a)" class="action-btn action-resolve" style="flex: 0 0 auto;">
-                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/><polyline points="14 6 5.5 14.5 2 11" opacity="0.5"/></svg>
+                  <button x-show="a.status === 'engaged'" @click="markResolved(a)" class="action-btn action-resolve" style="flex: 1;">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/><polyline points="14 6 5.5 14.5 2 11" opacity="0.5"/></svg>
+                    <span>Résoudre</span>
                   </button>
                 </div>
               </div>
@@ -792,7 +867,10 @@
                     </span>
                   </td>
                   <td class="py-2.5 pr-4 cursor-pointer" @click="selected = a">
-                    <div class="font-medium subject-text" x-text="a.subject"></div>
+                    <div class="font-medium subject-text flex items-center gap-2">
+                      <span x-text="a.subject"></span>
+                      <span x-show="isPending(a)" class="pending-badge">En attente</span>
+                    </div>
                     <div class="text-xs text-ink-muted" x-text="a.subjectMeta"></div>
                   </td>
                   <td class="py-2.5 pr-4 cursor-pointer" @click="selected = a">
@@ -805,7 +883,10 @@
                       <a :href="'tel:' + a.tel.replaceAll(' ', '')" class="action-btn"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg></a>
                       <button @click="emailAlert(a)" class="action-btn"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></button>
                       <button x-show="a.status === 'open'" @click="askEngage(a)" class="action-btn action-treated" title="Engager"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></button>
-                        <button x-show="a.status === 'engaged'" @click="markResolved(a)" class="action-btn action-resolve" title="Résoudre"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/><polyline points="14 6 5.5 14.5 2 11" opacity="0.5"/></svg></button>
+                        <button x-show="a.status === 'engaged'" @click="markResolved(a)" class="action-btn action-resolve" title="Résoudre">
+                             <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/><polyline points="14 6 5.5 14.5 2 11" opacity="0.5"/></svg>
+                             <span>Résoudre</span>
+                          </button>
                     </div>
                     <button x-show="a.status === 'resolved'" @click="undoResolved(a)" class="action-btn">Annuler</button>
                   </td>
@@ -818,10 +899,11 @@
             <template x-for="a in restAlerts" :key="a.id">
               <div class="alert-card" :class="cardClass(a)">
                 <div class="flex items-start justify-between gap-3 mb-2">
-                  <div class="flex items-center gap-2">
+                  <div class="flex items-center gap-2 flex-wrap">
                     <span class="font-mono text-[11px] tabular font-semibold w-5" :style="`color:${prioColor(a.prio)}`" x-text="a.prio"></span>
                     <span class="w-1.5 h-1.5 rounded-full" :style="`background:${typeColor(a.type)}`"></span>
                     <span class="text-[10px] uppercase tracking-wider font-medium text-ink-muted" x-text="typeShort(a.type)"></span>
+                    <span x-show="isPending(a)" class="pending-badge">En attente</span>
                   </div>
                   <span class="text-base font-semibold tabular text-accent" x-text="formatEUR(a.cost)"></span>
                 </div>
@@ -842,8 +924,9 @@
                   <button x-show="a.status === 'open'" @click="askEngage(a)" class="action-btn action-treated" style="flex: 0 0 auto;">
                     <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
                   </button>
-                  <button x-show="a.status === 'engaged'" @click="markResolved(a)" class="action-btn action-resolve" style="flex: 0 0 auto;">
-                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/><polyline points="14 6 5.5 14.5 2 11" opacity="0.5"/></svg>
+                  <button x-show="a.status === 'engaged'" @click="markResolved(a)" class="action-btn action-resolve" style="flex: 1;">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/><polyline points="14 6 5.5 14.5 2 11" opacity="0.5"/></svg>
+                    <span>Résoudre</span>
                   </button>
                 </div>
               </div>
@@ -897,7 +980,10 @@
                       </span>
                     </td>
                     <td class="py-2.5 pr-4 cursor-pointer" @click="selected = a">
-                      <div class="font-medium subject-text" x-text="a.subject"></div>
+                      <div class="font-medium subject-text flex items-center gap-2">
+                      <span x-text="a.subject"></span>
+                      <span x-show="isPending(a)" class="pending-badge">En attente</span>
+                    </div>
                       <div class="text-xs text-ink-muted" x-text="a.subjectMeta"></div>
                     </td>
                     <td class="py-2.5 pr-4 text-right tabular font-medium w-24 cursor-pointer" @click="selected = a" x-text="formatEUR(a.cost)"></td>
@@ -906,7 +992,10 @@
                         <a :href="'tel:' + a.tel.replaceAll(' ', '')" class="action-btn"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg></a>
                         <button @click="emailAlert(a)" class="action-btn"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></button>
                         <button x-show="a.status === 'open'" @click="askEngage(a)" class="action-btn action-treated" title="Engager"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></button>
-                        <button x-show="a.status === 'engaged'" @click="markResolved(a)" class="action-btn action-resolve" title="Résoudre"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/><polyline points="14 6 5.5 14.5 2 11" opacity="0.5"/></svg></button>
+                        <button x-show="a.status === 'engaged'" @click="markResolved(a)" class="action-btn action-resolve" title="Résoudre">
+                            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/><polyline points="14 6 5.5 14.5 2 11" opacity="0.5"/></svg>
+                           <span>Résoudre</span>
+                        </button>
                       </div>
                       <button x-show="a.status === 'resolved'" @click="undoResolved(a)" class="action-btn">Annuler</button>
                     </td>
@@ -919,11 +1008,12 @@
               <template x-for="a in d.alerts" :key="a.id">
                 <div class="alert-card" :class="cardClass(a)">
                   <div class="flex items-start justify-between gap-3 mb-2">
-                    <div class="flex items-center gap-2">
-                      <span class="font-mono text-[11px] tabular font-semibold w-5" :style="`color:${prioColor(a.prio)}`" x-text="a.prio"></span>
-                      <span class="w-1.5 h-1.5 rounded-full" :style="`background:${typeColor(a.type)}`"></span>
-                      <span class="text-[10px] uppercase tracking-wider font-medium text-ink-muted" x-text="typeShort(a.type)"></span>
-                    </div>
+                   <div class="flex items-center gap-2 flex-wrap">
+                    <span class="font-mono text-[11px] tabular font-semibold w-5" :style="`color:${prioColor(a.prio)}`" x-text="a.prio"></span>
+                    <span class="w-1.5 h-1.5 rounded-full" :style="`background:${typeColor(a.type)}`"></span>
+                    <span class="text-[10px] uppercase tracking-wider font-medium text-ink-muted" x-text="typeShort(a.type)"></span>
+                    <span x-show="isPending(a)" class="pending-badge">En attente</span>
+                  </div>
                     <span class="text-base font-semibold tabular text-accent" x-text="formatEUR(a.cost)"></span>
                   </div>
                   <div @click="selected = a" class="cursor-pointer">
@@ -942,9 +1032,10 @@
                     <button x-show="a.status === 'open'" @click="askEngage(a)" class="action-btn action-treated" style="flex: 0 0 auto;">
                       <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
                     </button>
-                    <button x-show="a.status === 'engaged'" @click="markResolved(a)" class="action-btn action-resolve" style="flex: 0 0 auto;">
-                      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/><polyline points="14 6 5.5 14.5 2 11" opacity="0.5"/></svg>
-                    </button>
+                    <button x-show="a.status === 'engaged'" @click="markResolved(a)" class="action-btn action-resolve" style="flex: 1;">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/><polyline points="14 6 5.5 14.5 2 11" opacity="0.5"/></svg>
+                    <span>Résoudre</span>
+                  </button>
                   </div>
                 </div>
               </template>
@@ -990,8 +1081,10 @@
                         <a :href="'tel:' + a.tel.replaceAll(' ', '')" class="action-btn"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg></a>
                         <button @click="emailAlert(a)" class="action-btn"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></button>
                         <button x-show="a.status === 'open'" @click="askEngage(a)" class="action-btn action-treated" title="Engager"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></button>
-                        <button x-show="a.status === 'engaged'" @click="markResolved(a)" class="action-btn action-resolve" title="Résoudre"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/><polyline points="14 6 5.5 14.5 2 11" opacity="0.5"/></svg></button>
-                      </div>
+                        <button x-show="a.status === 'engaged'" @click="markResolved(a)" class="action-btn action-resolve" title="Résoudre">
+                             <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/><polyline points="14 6 5.5 14.5 2 11" opacity="0.5"/></svg>
+                             <span>Résoudre</span>
+                       </button>
                       <button x-show="a.status === 'resolved'" @click="undoResolved(a)" class="action-btn">Annuler</button>
                     </td>
                   </tr>
@@ -1003,9 +1096,10 @@
               <template x-for="a in t.alerts" :key="a.id">
                 <div class="alert-card" :class="cardClass(a)">
                   <div class="flex items-start justify-between gap-3 mb-2">
-                    <div class="flex items-center gap-2">
+                    <div class="flex items-center gap-2 flex-wrap">
                       <span class="font-mono text-[11px] tabular font-semibold w-5" :style="`color:${prioColor(a.prio)}`" x-text="a.prio"></span>
                       <span class="text-[10px] uppercase tracking-wider font-medium text-ink-muted" x-text="a.depot"></span>
+                      <span x-show="isPending(a)" class="pending-badge">En attente</span>
                     </div>
                     <span class="text-base font-semibold tabular text-accent" x-text="formatEUR(a.cost)"></span>
                   </div>
@@ -1117,7 +1211,7 @@
             Marquer comme engagée
           </button>
           <button x-show="selected?.status === 'engaged'" @click="markResolved(selected); selected = null" class="action-btn action-resolve justify-center py-3">
-            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/><polyline points="14 6 5.5 14.5 2 11" opacity="0.5"/></svg>
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/><polyline points="14 6 5.5 14.5 2 11" opacity="0.5"/></svg>
             Marquer comme résolue
           </button>
         </div>
@@ -1250,8 +1344,12 @@
     </div>
   </div>
 
-  <!-- Toast -->
-  <div x-show="toast" x-transition class="toast" x-text="toast"></div>
+  <!-- ================= TOAST V7 (avec undo + barre progression) ================= -->
+  <div x-show="toast" x-transition class="toast">
+    <span class="toast-message" x-text="toast?.message"></span>
+    <button x-show="toast?.undo" @click="cancelUndo()" class="toast-undo">Annuler</button>
+    <div x-show="toast?.undo" class="toast-progress"></div>
+  </div>
 
   <!-- ================= FOOTER ================= -->
   <footer class="border-t border-line mt-16">
@@ -1279,7 +1377,9 @@ function dashboard() {
     filters: { depot: '', type: '' },
     hideTreated: true,  // masque les "résolues"
     statusMap: {},      // {alertId: {status, engagedAt, relanceDays, relanceDate, resolvedAt}}
-    toast: '',
+    toast: null,        // V7 : {message, undo} ou null
+    _toastTimer: null,
+    _pendingCommit: null,
     showAll: false,
     relanceFor: null,   // alerte en cours de choix de relance
     whyDepot: null,     // dépôt pour popup "Pourquoi ?"
@@ -1408,7 +1508,10 @@ function dashboard() {
     get visibleAlerts() {
       const list = this.filteredAlerts;
       // hideTreated masque les "résolues" (les engagées restent visibles)
-      const filtered = this.hideTreated ? list.filter(a => a.status !== 'resolved') : list;
+      // V7 : on garde aussi les alertes en "pending resolve" visibles (badge)
+      const filtered = this.hideTreated
+        ? list.filter(a => a.status !== 'resolved' || a._pendingResolve)
+        : list;
       return filtered.slice().sort((a, b) => {
         if (a.prio !== b.prio) return a.prio - b.prio;
         return b.cost - a.cost;
@@ -1598,12 +1701,17 @@ function dashboard() {
     },
 
     // Classes pour rows/cards selon status
+   // ============= V7 : helpers UI =============
+    isPending(a) { return a && a._pendingResolve === true; },
+
     rowClass(a) {
+      if (this.isPending(a)) return 'row-pending';
       if (a.status === 'resolved') return 'row-treated';
       if (a.status === 'engaged') return 'row-engaged';
       return '';
     },
     cardClass(a) {
+      if (this.isPending(a)) return 'is-pending';
       if (a.status === 'resolved') return 'is-treated';
       if (a.status === 'engaged') return 'is-engaged';
       return '';
@@ -1616,9 +1724,43 @@ function dashboard() {
       this.showAll = false;
     },
 
+    // ============= V7 : TOAST avec undo =============
     showToast(msg) {
-      this.toast = msg;
-      setTimeout(() => { this.toast = ''; }, 2400);
+      // Si un commit pending est en cours, on le commit avant d'afficher un toast simple
+      if (this._pendingCommit) {
+        this._pendingCommit();
+        this._pendingCommit = null;
+      }
+      this.toast = { message: msg, undo: null };
+      if (this._toastTimer) clearTimeout(this._toastTimer);
+      this._toastTimer = setTimeout(() => { this.toast = null; }, 2400);
+    },
+
+    showToastWithUndo(msg, undoCallback) {
+      // Multi-clics rapides : si commit pending en attente → commit anticipé
+      if (this._pendingCommit) {
+        this._pendingCommit();
+        this._pendingCommit = null;
+      }
+      if (this._toastTimer) clearTimeout(this._toastTimer);
+
+      this.toast = { message: msg, undo: undoCallback };
+      this._toastTimer = setTimeout(() => {
+        if (this._pendingCommit) {
+          this._pendingCommit();
+          this._pendingCommit = null;
+        }
+        this.toast = null;
+      }, 5000);
+    },
+
+    cancelUndo() {
+      if (this.toast && this.toast.undo) {
+        this.toast.undo();
+      }
+      if (this._toastTimer) clearTimeout(this._toastTimer);
+      this._pendingCommit = null;
+      this.toast = null;
     },
 
     // ============= STATUS V6 =============
@@ -1652,23 +1794,59 @@ function dashboard() {
       this.showToast(`Action engagée · relance dans ${days} jours`);
     },
 
+   /**
+     * V7 : markResolved avec fenêtre undo de 5s.
+     * Phase 1 : UI bascule en "pending resolve" (visuel immédiat, badge "En attente")
+     * Phase 2 : commit définitif (sync + localStorage) après 5s OU si écrasé par nouveau toast
+     * Phase 3 : si "Annuler" cliqué dans les 5s → restore état précédent
+     * Sécurité : refresh page pendant les 5s = action annulée par défaut (pas de persist)
+     */
     markResolved(a) {
       if (!a) return;
-      const now = new Date();
-      a.status = 'resolved';
-      a.resolvedAt = now.toISOString();
-      this.statusMap[a.id] = {
-        status: 'resolved',
+
+      // Snapshot état précédent pour undo
+      const previousState = {
+        status: a.status,
         engagedAt: a.engagedAt,
         relanceDays: a.relanceDays,
         relanceDate: a.relanceDate,
         resolvedAt: a.resolvedAt,
       };
-      this.persistStatus();
-      this.syncToBackend(a.id, 'resolved', {
-        resolvedAt: a.resolvedAt
-      });
-      this.showToast(`Résolue · ${this.formatEUR(a.cost)} économisés`);
+
+      // Phase 1 : UI bascule visuellement
+      const now = new Date();
+      a.status = 'resolved';
+      a.resolvedAt = now.toISOString();
+      a._pendingResolve = true;
+
+      // Phase 2 : fonction de commit définitif (appelée à T+5s ou par écrasement)
+      const commitFn = () => {
+        if (!a._pendingResolve) return; // déjà annulé
+        delete a._pendingResolve;
+        this.statusMap[a.id] = {
+          status: 'resolved',
+          engagedAt: a.engagedAt,
+          relanceDays: a.relanceDays,
+          relanceDate: a.relanceDate,
+          resolvedAt: a.resolvedAt,
+        };
+        this.persistStatus();
+        this.syncToBackend(a.id, 'resolved', { resolvedAt: a.resolvedAt });
+      };
+
+      // Phase 3 : fonction undo (appelée si "Annuler" cliqué)
+      const undoFn = () => {
+        delete a._pendingResolve;
+        a.status = previousState.status;
+        a.engagedAt = previousState.engagedAt;
+        a.relanceDays = previousState.relanceDays;
+        a.relanceDate = previousState.relanceDate;
+        a.resolvedAt = previousState.resolvedAt;
+        this.showToast('Résolution annulée');
+      };
+
+      this._pendingCommit = commitFn;
+      this.showToastWithUndo(`Résolue · ${this.formatEUR(a.cost)} économisés`, undoFn);
     },
 
     undoEngage(a) {
@@ -1683,9 +1861,12 @@ function dashboard() {
       this.showToast('Action annulée');
     },
 
-    undoResolved(a) {
+   undoResolved(a) {
       if (!a) return;
-      // Si elle avait été engagée avant, on revient à engaged ; sinon à open
+      // V7 : si encore en pending, on annule sans toucher au backend
+      if (a._pendingResolve) {
+        delete a._pendingResolve;
+      }
       if (a.engagedAt) {
         a.status = 'engaged';
         a.resolvedAt = null;
