@@ -1294,14 +1294,15 @@ function dashboard() {
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
         this.alerts = (data.alerts || []).map(a => ({
-          ...a,
-          prio: this.calcPriority(a),
-          status: 'open',           // 'open' | 'engaged' | 'resolved'
-          engagedAt: null,
-          relanceDays: null,
-          relanceDate: null,
-          resolvedAt: null,
-        }));
+        ...a,
+        prio: this.calcPriority(a),
+       // Source de vérité = Airtable (champs issus du snapshot modifié à l'étape 3)
+       status: a.status || 'open',
+       engagedAt: a.engagedAt || null,
+       relanceDays: a.relanceDays || null,
+       relanceDate: a.relanceDate || null,
+       resolvedAt: a.resolvedAt || null,
+}));
         this.lastUpdate = data.generated_at;
         this.loadStatusFromStorage();
       } catch (e) {
@@ -1338,6 +1339,37 @@ function dashboard() {
       } catch (e) {}
     },
 
+    /**
+     * Sync l'état d'une alerte vers Airtable via webhook n8n.
+     * Pattern offline-first : ne bloque jamais l'UI, log silencieusement les erreurs.
+     */
+    async syncToBackend(alertId, status, extras = {}) {
+      if (!alertId || !status) return false;
+
+      const payload = {
+        alertId: alertId,
+        status: status,
+        ...extras
+      };
+
+      try {
+        const res = await fetch('https://n8n.kalystral.com/webhook/perraud-update-status', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) {
+          console.warn(`Sync backend failed (${res.status}) pour ${alertId}`, await res.text());
+          return false;
+        }
+
+        return true;
+      } catch (e) {
+        console.warn('Sync backend error (network)', e);
+        return false;
+      }
+    },
     calcPriority(a) {
       let retardJours = 0;
       const m = a.message.match(/\((\d+)\s*jours?\)/);
@@ -1612,6 +1644,10 @@ function dashboard() {
         resolvedAt: null,
       };
       this.persistStatus();
+      this.syncToBackend(a.id, 'engaged', {
+        engagedAt: a.engagedAt,
+        relanceDate: a.relanceDate
+      });
       this.relanceFor = null;
       this.showToast(`Action engagée · relance dans ${days} jours`);
     },
@@ -1629,6 +1665,9 @@ function dashboard() {
         resolvedAt: a.resolvedAt,
       };
       this.persistStatus();
+      this.syncToBackend(a.id, 'resolved', {
+        resolvedAt: a.resolvedAt
+      });
       this.showToast(`Résolue · ${this.formatEUR(a.cost)} économisés`);
     },
 
@@ -1640,6 +1679,7 @@ function dashboard() {
       a.relanceDate = null;
       delete this.statusMap[a.id];
       this.persistStatus();
+      this.syncToBackend(a.id, 'open');
       this.showToast('Action annulée');
     },
 
@@ -1662,6 +1702,14 @@ function dashboard() {
         delete this.statusMap[a.id];
       }
       this.persistStatus();
+      if (a.engagedAt) {
+        this.syncToBackend(a.id, 'engaged', {
+          engagedAt: a.engagedAt,
+          relanceDate: a.relanceDate
+        });
+      } else {
+        this.syncToBackend(a.id, 'open');
+      }
       this.showToast('Résolution annulée');
     },
 
