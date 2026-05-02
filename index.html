@@ -655,7 +655,7 @@
                 <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
                 Email
               </button>
-              <button x-show="a.status === 'open'" @click.stop="askEngage(a)" class="action-btn action-treated" title="Marquer comme engagée">
+             <button x-show="a.status === 'open'" @click.stop="askEngage(a)" class="action-btn action-treated" title="Reporter le traitement">
                 <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
               </button>
               <button x-show="a.status === 'engaged'" @click.stop="markResolved(a)" class="action-btn action-resolve" title="Marquer comme résolue">
@@ -674,8 +674,8 @@
     <div class="max-w-[1500px] mx-auto px-4 md:px-6 py-4">
       <div class="flex items-baseline justify-between mb-3 px-2 md:px-0">
         <div class="flex items-baseline gap-3 flex-wrap">
-          <span class="section-title" style="color: #92702a">À relancer aujourd'hui</span>
-          <span class="font-mono text-[10px] text-ink-muted hidden md:inline" x-text="alertsToRelaunch.length + ' actions engagées · date de relance dépassée'"></span>
+         <span class="section-title" style="color: #92702a">À traiter aujourd'hui</span>
+          <span class="font-mono text-[10px] text-ink-muted hidden md:inline" x-text="alertsToRelaunch.length + ' alertes reportées · échéance dépassée'"></span>
         </div>
       </div>
 
@@ -1208,7 +1208,7 @@
           </button>
           <button x-show="selected?.status === 'open'" @click="askEngage(selected)" class="action-btn action-treated justify-center py-3">
             <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
-            Marquer comme engagée
+            Reporter le traitement
           </button>
           <button x-show="selected?.status === 'engaged'" @click="markResolved(selected); selected = null" class="action-btn action-resolve justify-center py-3">
             <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/><polyline points="14 6 5.5 14.5 2 11" opacity="0.5"/></svg>
@@ -1220,8 +1220,8 @@
       <div x-show="selected && selected.status === 'engaged'" class="px-5 md:px-6 py-3 border-b border-line-soft bg-[#fffbeb]">
         <div class="flex items-center justify-between text-xs">
           <div class="flex items-center gap-2 font-medium" style="color: #92702a">
-            <span class="status-badge status-engaged">Action engagée</span>
-            <span x-text="'relance ' + relanceLabel(selected)"></span>
+            <span class="status-badge status-engaged">Reportée</span>
+            <span x-text="'à traiter ' + relanceLabel(selected)"></span>
           </div>
           <button @click="undoEngage(selected); selected = null" class="text-ink-muted hover:text-ink underline">Annuler</button>
         </div>
@@ -1322,7 +1322,7 @@
       <div class="p-5 border-b border-line">
         <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-muted mb-1">Action engagée</div>
         <h3 class="text-base font-semibold tracking-tight" x-text="relanceFor?.subject"></h3>
-        <div class="text-xs text-ink-muted mt-1">Quand veux-tu être relancé ?</div>
+        <div class="text-xs text-ink-muted mt-1">Quand veux-tu la traiter ?</div>
       </div>
       <div class="p-3">
         <button @click="confirmEngage(relanceFor, 3)" class="relance-option">
@@ -1791,7 +1791,7 @@ function dashboard() {
         relanceDate: a.relanceDate
       });
       this.relanceFor = null;
-      this.showToast(`Action engagée · relance dans ${days} jours`);
+      this.showToast(`Reporté · à traiter ${this.relanceDate(days)}`);
     },
 
    /**
