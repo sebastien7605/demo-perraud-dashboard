@@ -1348,8 +1348,8 @@
   <!-- ================= TOAST V7 (avec undo + barre progression) ================= -->
   <div x-show="toast" x-transition class="toast">
     <span class="toast-message" x-text="toast?.message"></span>
-    <button x-show="toast?.undo" @click="cancelUndo()" class="toast-undo">Annuler</button>
-    <div x-show="toast?.undo" class="toast-progress"></div>
+    <button x-show="!!(toast && toast.undo)" @click="cancelUndo()" class="toast-undo">Annuler</button>
+    <div x-show="!!(toast && toast.undo)" class="toast-progress"></div>
   </div>
 
   <!-- ================= FOOTER ================= -->
