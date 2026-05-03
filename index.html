@@ -155,7 +155,7 @@
     }
     .live-dot { animation: pulse-soft 2s ease-in-out infinite; }
 
-    /* ============= TOAST V7 (avec undo + barre progression + safe-area) ============= */
+    /* ============= TOAST V7 ============= */
     .toast {
       position: fixed;
       bottom: calc(24px + env(safe-area-inset-bottom, 0px));
@@ -206,11 +206,8 @@
       to { width: 0%; }
     }
 
-    /* Ligne en attente de confirmation (pending resolve) */
-    tr.row-pending {
-      opacity: 0.65;
-      background: #f0fdf4;
-    }
+    /* Pending */
+    tr.row-pending { opacity: 0.65; background: #f0fdf4; }
     .alert-card.is-pending {
       opacity: 0.7;
       background: #f0fdf4;
@@ -298,7 +295,7 @@
       border-color: var(--ink-muted);
     }
 
-    /* ============= MOBILE ============= */
+    /* Mobile */
     @media (max-width: 768px) {
       .desktop-only { display: none !important; }
       .header-mobile { padding: 10px 14px; }
@@ -352,7 +349,6 @@
 
       .footer-content { flex-direction: column; align-items: flex-start !important; gap: 8px; }
 
-      /* Sidebar mobile : passe en bandeau horizontal */
       .layout-grid { display: flex !important; flex-direction: column; }
       .sidebar-recap {
         order: 2;
@@ -368,9 +364,7 @@
       .mobile-cards { display: none !important; }
     }
 
-    /* ============= V6 ADDITIONS ============= */
-
-    /* Bandeau "À relancer" */
+    /* V6 ADDITIONS */
     .relance-banner {
       background: #fffbeb;
       border-top: 2px solid #92702a;
@@ -393,7 +387,6 @@
       box-shadow: 0 2px 8px rgba(146, 112, 42, 0.12);
     }
 
-    /* Statut badges */
     .status-badge {
       display: inline-flex;
       align-items: center;
@@ -417,7 +410,6 @@
       border-color: #bbf7d0;
     }
 
-    /* Lignes en "Action engagée" : non grisées, légère teinte */
     tr.row-engaged { background: #fffef5; }
     tr.row-engaged:hover { background: #fffbeb; }
     .alert-card.is-engaged {
@@ -425,7 +417,6 @@
       border-left: 3px solid #92702a;
     }
 
-    /* Bouton dépôt "Pourquoi" */
     .btn-why {
       display: inline-flex;
       align-items: center;
@@ -446,7 +437,7 @@
       border-color: var(--ink);
     }
 
-    /* Popup "Pourquoi ?" */
+    /* Modale "Pourquoi" */
     .why-modal-bg {
       position: fixed;
       inset: 0;
@@ -461,13 +452,165 @@
     .why-modal {
       background: var(--paper);
       border: 1px solid var(--line);
-      max-width: 520px;
+      max-width: 560px;
       width: 100%;
-      max-height: 85vh;
+      max-height: 88vh;
       overflow-y: auto;
     }
 
-    /* Modal "Marquer comme traitée" → choix relance */
+    /* ============= V8 : Loader narratif IA ============= */
+    .ai-loader {
+      padding: 28px 20px;
+      text-align: center;
+    }
+    .ai-loader-spinner {
+      display: inline-block;
+      width: 32px;
+      height: 32px;
+      border: 2px solid var(--line);
+      border-top-color: var(--ink);
+      border-radius: 50%;
+      animation: ai-spin 0.8s linear infinite;
+      margin-bottom: 18px;
+    }
+    @keyframes ai-spin {
+      to { transform: rotate(360deg); }
+    }
+    .ai-loader-message {
+      font-size: 13px;
+      color: var(--ink-soft);
+      font-weight: 500;
+      min-height: 20px;
+      transition: opacity 0.25s ease;
+    }
+    .ai-loader-progress {
+      margin-top: 14px;
+      display: flex;
+      gap: 4px;
+      justify-content: center;
+    }
+    .ai-loader-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--line);
+      transition: background 0.3s ease;
+    }
+    .ai-loader-dot.is-active {
+      background: var(--ink);
+    }
+
+    /* ============= V8 : Badge confiance ============= */
+    .confidence-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      font-size: 10px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border: 1px solid;
+    }
+    .confidence-badge::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+    .confidence-haute {
+      color: var(--ok);
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+    }
+    .confidence-haute::before { background: var(--ok); }
+    .confidence-moyenne {
+      color: #92702a;
+      background: #fffbeb;
+      border-color: #e7d9b5;
+    }
+    .confidence-moyenne::before { background: #92702a; }
+    .confidence-faible {
+      color: var(--ink-muted);
+      background: var(--paper-soft);
+      border-color: var(--line);
+    }
+    .confidence-faible::before { background: var(--ink-muted); }
+
+    /* ============= V8 : Synthèse avec mise en valeur des chiffres ============= */
+    .synthese-text {
+      font-size: 14px;
+      line-height: 1.65;
+      color: var(--ink-soft);
+    }
+    .synthese-text .num-highlight {
+      font-weight: 600;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+    .synthese-text .num-critical {
+      font-weight: 700;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ============= V8 : Recommandations ============= */
+    .reco-block {
+      background: var(--paper-soft);
+      border-left: 3px solid var(--ink);
+      padding: 14px 16px;
+      margin-top: 10px;
+    }
+    .reco-block.reco-court {
+      border-left-color: var(--accent);
+      background: #fef9f9;
+    }
+    .reco-block.reco-moyen {
+      border-left-color: #92702a;
+      background: #fffef5;
+    }
+    .reco-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      font-weight: 600;
+      margin-bottom: 6px;
+      display: block;
+    }
+    .reco-court .reco-label { color: var(--accent); }
+    .reco-moyen .reco-label { color: #92702a; }
+    .reco-text {
+      font-size: 13px;
+      line-height: 1.65;
+      color: var(--ink-soft);
+      white-space: pre-line;
+    }
+    .reco-text + .reco-text { margin-top: 4px; }
+
+    /* ============= V8 : État erreur ============= */
+    .ai-error {
+      padding: 24px 20px;
+      text-align: center;
+    }
+    .ai-error-icon {
+      font-size: 28px;
+      margin-bottom: 10px;
+    }
+    .ai-error-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+    .ai-error-msg {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-bottom: 14px;
+    }
+
+    /* Modal relance */
     .relance-modal-bg {
       position: fixed;
       inset: 0;
@@ -505,7 +648,6 @@
     }
     .relance-option + .relance-option { margin-top: -1px; }
 
-   /* V7 : Bouton "Résoudre" vert plein dès repos */
     .action-btn.action-resolve {
       background: var(--ok);
       border-color: var(--ok);
@@ -522,7 +664,6 @@
       stroke-width: 2.5;
     }
 
-    /* KPI bar V6 : grille 4 colonnes desktop */
     @media (min-width: 769px) {
       .kpi-grid-v6 { grid-template-columns: 2fr 1fr 1fr 1fr 1fr; }
     }
@@ -531,7 +672,7 @@
 <body class="min-h-screen">
 <div x-data="dashboard()" x-init="init()" x-cloak class="relative z-10">
 
-  <!-- Overlay : chargement -->
+  <!-- Loading -->
   <div x-show="loading" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/95 backdrop-blur">
     <div class="text-center">
       <div class="inline-block h-10 w-10 animate-spin rounded-full border-4 border-slate-600 border-t-blue-400"></div>
@@ -539,7 +680,7 @@
     </div>
   </div>
 
-  <!-- Overlay : erreur de fetch -->
+  <!-- Fetch error -->
   <div x-show="fetchError" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/95 backdrop-blur p-6">
     <div class="max-w-md text-center bg-slate-800 border border-red-500/40 rounded-lg p-6 shadow-xl">
       <div class="text-3xl mb-3">⚠️</div>
@@ -552,8 +693,7 @@
     </div>
   </div>
 
-
-  <!-- ================= HEADER ================= -->
+  <!-- HEADER -->
   <header class="border-b border-line bg-paper sticky top-0 z-30">
     <div class="header-mobile max-w-[1500px] mx-auto px-6 py-4 flex items-center justify-between gap-4">
       <div class="flex items-center gap-3 min-w-0">
@@ -583,7 +723,7 @@
     </div>
   </header>
 
-  <!-- ================= KPI BAR ================= -->
+  <!-- KPI BAR -->
   <section class="border-b border-line bg-paper-soft">
     <div class="kpi-grid kpi-grid-v6 max-w-[1500px] mx-auto px-6 py-7 grid grid-cols-1 md:grid-cols-5 gap-6 md:gap-10">
       <div class="md:col-span-1 col-span-2-mob count-reveal" style="grid-column: span 2 / span 2;">
@@ -624,7 +764,7 @@
     </div>
   </section>
 
-  <!-- ================= URGENCY BANNER ================= -->
+  <!-- URGENCY BANNER -->
   <section class="urgency-banner" x-show="topAlerts.length > 0">
     <div class="max-w-[1500px] mx-auto px-4 md:px-6 py-5">
       <div class="flex items-baseline justify-between mb-3 px-2 md:px-0">
@@ -655,13 +795,13 @@
                 <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
                 Email
               </button>
-             <button x-show="a.status === 'open'" @click.stop="askEngage(a)" class="action-btn action-treated" title="Reporter le traitement">
+              <button x-show="a.status === 'open'" @click.stop="askEngage(a)" class="action-btn action-treated" title="Reporter le traitement">
                 <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
               </button>
               <button x-show="a.status === 'engaged'" @click.stop="markResolved(a)" class="action-btn action-resolve" title="Marquer comme résolue">
-                 <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/><polyline points="14 6 5.5 14.5 2 11" opacity="0.5"/></svg>
-                 <span>Résoudre</span>
-             </button>
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/><polyline points="14 6 5.5 14.5 2 11" opacity="0.5"/></svg>
+                <span>Résoudre</span>
+              </button>
             </div>
           </div>
         </template>
@@ -669,12 +809,12 @@
     </div>
   </section>
 
-  <!-- ================= RELANCE BANNER ================= -->
+  <!-- RELANCE BANNER -->
   <section class="relance-banner" x-show="alertsToRelaunch.length > 0">
     <div class="max-w-[1500px] mx-auto px-4 md:px-6 py-4">
       <div class="flex items-baseline justify-between mb-3 px-2 md:px-0">
         <div class="flex items-baseline gap-3 flex-wrap">
-         <span class="section-title" style="color: #92702a">À traiter aujourd'hui</span>
+          <span class="section-title" style="color: #92702a">À traiter aujourd'hui</span>
           <span class="font-mono text-[10px] text-ink-muted hidden md:inline" x-text="alertsToRelaunch.length + ' alertes reportées · échéance dépassée'"></span>
         </div>
       </div>
@@ -700,7 +840,7 @@
     </div>
   </section>
 
-  <!-- ================= TABS ================= -->
+  <!-- TABS -->
   <nav class="border-b border-line bg-paper">
     <div class="tabs-bar max-w-[1500px] mx-auto px-6 flex gap-8">
       <template x-for="t in tabs" :key="t.id">
@@ -712,16 +852,14 @@
     </div>
   </nav>
 
-  <!-- ================= LAYOUT GRID : MAIN + SIDEBAR ================= -->
+  <!-- LAYOUT GRID -->
   <div class="layout-grid max-w-[1500px] mx-auto grid grid-cols-1 md:grid-cols-[1fr_280px] gap-0">
 
-    <!-- ============== MAIN CONTENT ============== -->
     <main class="main-content px-0 md:px-6 py-6 md:py-8">
 
-      <!-- ====== TAB: TOUTES (avec hiérarchisation) ====== -->
+      <!-- TAB: TOUTES -->
       <div x-show="activeTab === 'all'">
 
-        <!-- Filtres -->
         <div class="filter-bar flex flex-wrap items-center gap-3 px-4 md:px-0 mb-5 pb-3 border-b border-line-soft">
           <span class="section-title desktop-only">Filtres</span>
           <select x-model="filters.depot" class="px-3 py-1.5 bg-paper border border-line text-xs flex-1 md:flex-none">
@@ -743,7 +881,7 @@
           </button>
         </div>
 
-        <!-- ZONE 2 : Suite de la liste prioritaire (alertes 4-10) -->
+        <!-- ZONE 2 : nextAlerts -->
         <div x-show="nextAlerts.length > 0" class="mb-6 px-4 md:px-0">
           <div class="flex items-baseline justify-between mb-3">
             <div class="flex items-baseline gap-3">
@@ -752,7 +890,6 @@
             </div>
           </div>
 
-          <!-- Desktop : table -->
           <table class="w-full text-sm border-collapse desktop-only">
             <tbody>
               <template x-for="a in nextAlerts" :key="a.id">
@@ -783,10 +920,10 @@
                       <a :href="'tel:' + a.tel.replaceAll(' ', '')" class="action-btn"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg></a>
                       <button @click="emailAlert(a)" class="action-btn"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></button>
                       <button x-show="a.status === 'open'" @click="askEngage(a)" class="action-btn action-treated" title="Engager"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></button>
-                        <button x-show="a.status === 'engaged'" @click="markResolved(a)" class="action-btn action-resolve" title="Résoudre">
-                            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/><polyline points="14 6 5.5 14.5 2 11" opacity="0.5"/></svg>
-                            <span>Résoudre</span>
-                          </button>
+                      <button x-show="a.status === 'engaged'" @click="markResolved(a)" class="action-btn action-resolve" title="Résoudre">
+                        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/><polyline points="14 6 5.5 14.5 2 11" opacity="0.5"/></svg>
+                        <span>Résoudre</span>
+                      </button>
                     </div>
                     <button x-show="a.status === 'resolved'" @click="undoResolved(a)" class="action-btn">Annuler</button>
                   </td>
@@ -795,7 +932,6 @@
             </tbody>
           </table>
 
-          <!-- Mobile : cards -->
           <div class="mobile-cards">
             <template x-for="a in nextAlerts" :key="a.id">
               <div class="alert-card" :class="cardClass(a)">
@@ -835,7 +971,6 @@
           </div>
         </div>
 
-        <!-- ZONE 3 : Bouton "Voir tout" -->
         <div class="px-4 md:px-0" x-show="restAlerts.length > 0 && !showAll">
           <button @click="showAll = true" class="reveal-more">
             <span class="font-mono">Voir les <span x-text="restAlerts.length"></span> alertes restantes</span>
@@ -843,7 +978,6 @@
           </button>
         </div>
 
-        <!-- ZONE 3 contenu : Reste -->
         <div x-show="showAll && restAlerts.length > 0" class="mt-6 px-4 md:px-0">
           <div class="flex items-baseline justify-between mb-3">
             <div class="flex items-baseline gap-3">
@@ -883,10 +1017,10 @@
                       <a :href="'tel:' + a.tel.replaceAll(' ', '')" class="action-btn"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg></a>
                       <button @click="emailAlert(a)" class="action-btn"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></button>
                       <button x-show="a.status === 'open'" @click="askEngage(a)" class="action-btn action-treated" title="Engager"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></button>
-                        <button x-show="a.status === 'engaged'" @click="markResolved(a)" class="action-btn action-resolve" title="Résoudre">
-                             <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/><polyline points="14 6 5.5 14.5 2 11" opacity="0.5"/></svg>
-                             <span>Résoudre</span>
-                          </button>
+                      <button x-show="a.status === 'engaged'" @click="markResolved(a)" class="action-btn action-resolve" title="Résoudre">
+                        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/><polyline points="14 6 5.5 14.5 2 11" opacity="0.5"/></svg>
+                        <span>Résoudre</span>
+                      </button>
                     </div>
                     <button x-show="a.status === 'resolved'" @click="undoResolved(a)" class="action-btn">Annuler</button>
                   </td>
@@ -934,13 +1068,12 @@
           </div>
         </div>
 
-        <!-- Cas vide : si tout traité ou pas de résultat -->
         <div x-show="topAlerts.length === 0 && nextAlerts.length === 0 && restAlerts.length === 0" class="text-center py-16 text-ink-muted text-sm px-4">
           Aucune alerte ne correspond aux filtres actifs.
         </div>
       </div>
 
-      <!-- ====== TAB: PAR DÉPÔT ====== -->
+      <!-- TAB: PAR DÉPÔT -->
       <div x-show="activeTab === 'depot'" class="space-y-0">
         <template x-for="d in alertsByDepot" :key="d.name">
           <div class="depot-block">
@@ -959,7 +1092,7 @@
                   <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-muted">Coût cumulé</div>
                   <div class="text-lg font-semibold tabular text-accent" x-text="formatEUR(d.totalCost)"></div>
                 </div>
-                <button @click.stop="whyDepot = d" class="btn-why">
+                <button @click.stop="openWhy(d)" class="btn-why">
                   <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
                   Pourquoi ?
                 </button>
@@ -981,9 +1114,9 @@
                     </td>
                     <td class="py-2.5 pr-4 cursor-pointer" @click="selected = a">
                       <div class="font-medium subject-text flex items-center gap-2">
-                      <span x-text="a.subject"></span>
-                      <span x-show="isPending(a)" class="pending-badge">En attente</span>
-                    </div>
+                        <span x-text="a.subject"></span>
+                        <span x-show="isPending(a)" class="pending-badge">En attente</span>
+                      </div>
                       <div class="text-xs text-ink-muted" x-text="a.subjectMeta"></div>
                     </td>
                     <td class="py-2.5 pr-4 text-right tabular font-medium w-24 cursor-pointer" @click="selected = a" x-text="formatEUR(a.cost)"></td>
@@ -993,8 +1126,8 @@
                         <button @click="emailAlert(a)" class="action-btn"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></button>
                         <button x-show="a.status === 'open'" @click="askEngage(a)" class="action-btn action-treated" title="Engager"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></button>
                         <button x-show="a.status === 'engaged'" @click="markResolved(a)" class="action-btn action-resolve" title="Résoudre">
-                            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/><polyline points="14 6 5.5 14.5 2 11" opacity="0.5"/></svg>
-                           <span>Résoudre</span>
+                          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/><polyline points="14 6 5.5 14.5 2 11" opacity="0.5"/></svg>
+                          <span>Résoudre</span>
                         </button>
                       </div>
                       <button x-show="a.status === 'resolved'" @click="undoResolved(a)" class="action-btn">Annuler</button>
@@ -1008,12 +1141,12 @@
               <template x-for="a in d.alerts" :key="a.id">
                 <div class="alert-card" :class="cardClass(a)">
                   <div class="flex items-start justify-between gap-3 mb-2">
-                   <div class="flex items-center gap-2 flex-wrap">
-                    <span class="font-mono text-[11px] tabular font-semibold w-5" :style="`color:${prioColor(a.prio)}`" x-text="a.prio"></span>
-                    <span class="w-1.5 h-1.5 rounded-full" :style="`background:${typeColor(a.type)}`"></span>
-                    <span class="text-[10px] uppercase tracking-wider font-medium text-ink-muted" x-text="typeShort(a.type)"></span>
-                    <span x-show="isPending(a)" class="pending-badge">En attente</span>
-                  </div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <span class="font-mono text-[11px] tabular font-semibold w-5" :style="`color:${prioColor(a.prio)}`" x-text="a.prio"></span>
+                      <span class="w-1.5 h-1.5 rounded-full" :style="`background:${typeColor(a.type)}`"></span>
+                      <span class="text-[10px] uppercase tracking-wider font-medium text-ink-muted" x-text="typeShort(a.type)"></span>
+                      <span x-show="isPending(a)" class="pending-badge">En attente</span>
+                    </div>
                     <span class="text-base font-semibold tabular text-accent" x-text="formatEUR(a.cost)"></span>
                   </div>
                   <div @click="selected = a" class="cursor-pointer">
@@ -1033,9 +1166,9 @@
                       <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
                     </button>
                     <button x-show="a.status === 'engaged'" @click="markResolved(a)" class="action-btn action-resolve" style="flex: 1;">
-                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/><polyline points="14 6 5.5 14.5 2 11" opacity="0.5"/></svg>
-                    <span>Résoudre</span>
-                  </button>
+                      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/><polyline points="14 6 5.5 14.5 2 11" opacity="0.5"/></svg>
+                      <span>Résoudre</span>
+                    </button>
                   </div>
                 </div>
               </template>
@@ -1044,7 +1177,7 @@
         </template>
       </div>
 
-      <!-- ====== TAB: PAR TYPE ====== -->
+      <!-- TAB: PAR TYPE -->
       <div x-show="activeTab === 'type'" class="space-y-0">
         <template x-for="t in alertsByType" :key="t.type">
           <div class="depot-block">
@@ -1082,11 +1215,11 @@
                         <button @click="emailAlert(a)" class="action-btn"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></button>
                         <button x-show="a.status === 'open'" @click="askEngage(a)" class="action-btn action-treated" title="Engager"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></button>
                         <button x-show="a.status === 'engaged'" @click="markResolved(a)" class="action-btn action-resolve" title="Résoudre">
-                             <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/><polyline points="14 6 5.5 14.5 2 11" opacity="0.5"/></svg>
-                             <span>Résoudre</span>
-                       </button>
-                         </div> 
-                        <button x-show="a.status === 'resolved'" @click="undoResolved(a)" class="action-btn">Annuler</button>
+                          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/><polyline points="14 6 5.5 14.5 2 11" opacity="0.5"/></svg>
+                          <span>Résoudre</span>
+                        </button>
+                      </div>
+                      <button x-show="a.status === 'resolved'" @click="undoResolved(a)" class="action-btn">Annuler</button>
                     </td>
                   </tr>
                 </template>
@@ -1132,7 +1265,7 @@
       </div>
     </main>
 
-    <!-- ============== SIDEBAR : RÉCAP DÉPÔT ============== -->
+    <!-- SIDEBAR -->
     <aside class="sidebar-recap py-8 px-6 border-l border-line bg-paper-soft" x-show="activeTab === 'all'">
       <div class="sticky top-24">
         <div class="section-title mb-1">Coût par dépôt</div>
@@ -1143,7 +1276,7 @@
             <div class="depot-bar-row" :class="filters.depot === d.name ? 'is-active' : ''">
               <div class="flex items-baseline justify-between mb-1.5">
                 <div class="text-sm font-medium leading-tight cursor-pointer flex-1" @click="filterByDepot(d.name)" x-text="d.name"></div>
-                <button @click.stop="whyDepot = depotFromName(d.name)" class="btn-why ml-2 shrink-0" style="padding: 2px 6px; font-size: 10px;">
+                <button @click.stop="openWhy(depotFromName(d.name))" class="btn-why ml-2 shrink-0" style="padding: 2px 6px; font-size: 10px;">
                   Pourquoi ?
                 </button>
               </div>
@@ -1171,7 +1304,7 @@
 
   </div>
 
-  <!-- ================= SLIDE PANEL ================= -->
+  <!-- SLIDE PANEL ALERTE -->
   <div x-show="selected" x-cloak @keydown.escape.window="selected = null" class="fixed inset-0 z-40 slide-panel-bg" @click.self="selected = null">
     <div x-show="selected"
          x-transition:enter="transition ease-out duration-300"
@@ -1259,36 +1392,107 @@
     </div>
   </div>
 
-  <!-- ================= MODAL : POURQUOI CE DÉPÔT ================= -->
-  <div x-show="whyDepot" x-cloak @keydown.escape.window="whyDepot = null" class="why-modal-bg" @click.self="whyDepot = null">
+  <!-- ================= MODAL : POURQUOI CE DÉPÔT (V8 LIVE) ================= -->
+  <div x-show="whyDepot" x-cloak @keydown.escape.window="closeWhy()" class="why-modal-bg" @click.self="closeWhy()">
     <div x-show="whyDepot"
          x-transition:enter="transition ease-out duration-200"
          x-transition:enter-start="opacity-0 scale-95"
          x-transition:enter-end="opacity-100 scale-100"
          class="why-modal">
+
+      <!-- Header modale -->
       <div class="p-5 md:p-6 border-b border-line flex items-start justify-between gap-4">
         <div class="min-w-0">
-          <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-muted mb-1">Analyse · placeholder</div>
-          <h3 class="text-lg font-semibold tracking-tight">Pourquoi <span x-text="whyDepot?.name"></span> ?</h3>
+          <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-muted mb-1">Analyse opérationnelle</div>
+          <h3 class="text-lg font-semibold tracking-tight">
+            Pourquoi <span x-text="whyDepot?.name"></span> ?
+          </h3>
         </div>
-        <button @click="whyDepot = null" class="text-ink-muted hover:text-ink p-2 -m-2 shrink-0">
+        <button @click="closeWhy()" class="text-ink-muted hover:text-ink p-2 -m-2 shrink-0">
           <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
 
-      <div class="p-5 md:p-6 space-y-4 text-sm">
-        <div class="bg-paper-soft border border-line-soft p-4">
-          <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-muted mb-2">Synthèse (placeholder bloc B)</div>
-          <p class="text-ink-soft leading-relaxed">
-            <span x-text="whyDepot?.name"></span> concentre <span class="font-semibold text-ink" x-text="whyDepot?.alerts?.length"></span> alertes pour
-            <span class="font-semibold text-accent" x-text="formatEUR(whyDepotTotalCost)"></span> de coût d'inaction estimé.
-          </p>
-          <p class="text-ink-muted text-xs mt-2 italic">
-            En bloc B : analyse IA générée par Claude Haiku (causes probables, comparaison vs autres dépôts, recommandations actionnables).
-          </p>
+      <!-- Corps : 3 états mutuellement exclusifs -->
+
+      <!-- ÉTAT 1 : LOADING (loader narratif) -->
+      <div x-show="whyLoading" class="ai-loader">
+        <div class="ai-loader-spinner"></div>
+        <div class="ai-loader-message" x-text="whyLoaderMessage"></div>
+        <div class="ai-loader-progress">
+          <div class="ai-loader-dot" :class="whyLoaderStep >= 0 ? 'is-active' : ''"></div>
+          <div class="ai-loader-dot" :class="whyLoaderStep >= 1 ? 'is-active' : ''"></div>
+          <div class="ai-loader-dot" :class="whyLoaderStep >= 2 ? 'is-active' : ''"></div>
+          <div class="ai-loader-dot" :class="whyLoaderStep >= 3 ? 'is-active' : ''"></div>
+          <div class="ai-loader-dot" :class="whyLoaderStep >= 4 ? 'is-active' : ''"></div>
+          <div class="ai-loader-dot" :class="whyLoaderStep >= 5 ? 'is-active' : ''"></div>
+        </div>
+      </div>
+
+      <!-- ÉTAT 2 : ERROR -->
+      <div x-show="whyError && !whyLoading" class="ai-error">
+        <div class="ai-error-icon">⚠️</div>
+        <div class="ai-error-title">Analyse temporairement indisponible</div>
+        <div class="ai-error-msg" x-text="whyError"></div>
+        <button @click="retryWhy()" class="action-btn">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 11-3-6.7L21 8"/><polyline points="21 3 21 8 16 8"/></svg>
+          Réessayer
+        </button>
+
+        <!-- Fallback : on garde la répartition par type pour ne jamais avoir une modale vide -->
+        <div class="mt-6 pt-5 border-t border-line-soft text-left">
+          <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-muted mb-2">Répartition par type</div>
+          <div class="space-y-2">
+            <template x-for="(t, idx) in whyDepotByType" :key="idx">
+              <div class="flex items-center justify-between text-sm">
+                <div class="flex items-center gap-2">
+                  <span class="w-1.5 h-1.5 rounded-full" :style="`background:${typeColor(t.type)}`"></span>
+                  <span x-text="typeLabel(t.type)"></span>
+                  <span class="font-mono text-xs text-ink-muted" x-text="'· ' + t.count"></span>
+                </div>
+                <span class="font-mono tabular font-medium" x-text="formatEUR(t.cost)"></span>
+              </div>
+            </template>
+          </div>
+        </div>
+      </div>
+
+      <!-- ÉTAT 3 : SUCCESS (analyse Claude) -->
+      <div x-show="!whyLoading && !whyError && whyAnalysis" class="p-5 md:p-6 space-y-5 text-sm">
+
+        <!-- Synthèse + badge confiance -->
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-muted">Synthèse</div>
+            <div :class="`confidence-badge confidence-${(whyAnalysis?.confiance || 'faible').toLowerCase()}`">
+              <span x-text="'Confiance ' + (whyAnalysis?.confiance || '—')"></span>
+            </div>
+          </div>
+          <p class="synthese-text" x-html="highlightedSynthese"></p>
         </div>
 
-        <div>
+        <!-- Recommandations -->
+        <div x-show="whyRecoCourt">
+          <div class="reco-block reco-court">
+            <span class="reco-label">Court terme</span>
+            <div class="reco-text" x-text="whyRecoCourt"></div>
+          </div>
+          <div x-show="whyRecoMoyen" class="reco-block reco-moyen mt-2">
+            <span class="reco-label">Moyen terme</span>
+            <div class="reco-text" x-text="whyRecoMoyen"></div>
+          </div>
+        </div>
+
+        <!-- Si recommandations non parsables : fallback brut -->
+        <div x-show="!whyRecoCourt && whyAnalysis?.recommandations">
+          <div class="reco-block">
+            <span class="reco-label">Recommandations</span>
+            <div class="reco-text whitespace-pre-line" x-text="whyAnalysis?.recommandations"></div>
+          </div>
+        </div>
+
+        <!-- Répartition par type (toujours utile en complément) -->
+        <div class="pt-3 border-t border-line-soft">
           <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-muted mb-2">Répartition par type</div>
           <div class="space-y-2">
             <template x-for="(t, idx) in whyDepotByType" :key="idx">
@@ -1304,16 +1508,24 @@
           </div>
         </div>
 
+        <!-- Responsable -->
         <div class="pt-3 border-t border-line-soft">
           <div class="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-muted mb-2">Responsable</div>
           <div class="text-sm" x-text="whyDepot?.alerts?.[0]?.responsable || '—'"></div>
           <div class="font-mono text-xs text-ink-muted" x-text="whyDepot?.alerts?.[0]?.tel || ''"></div>
         </div>
+
+        <!-- Footer cache -->
+        <div class="pt-2 text-right">
+          <span class="font-mono text-[9px] text-ink-muted" x-show="whyAnalysisFromCache">Analyse en cache · cliquer "Réessayer" pour rafraîchir</span>
+          <span class="font-mono text-[9px] text-ink-muted ml-2" x-show="whyAnalysisFromCache">·</span>
+          <button @click="retryWhy()" x-show="whyAnalysisFromCache" class="font-mono text-[9px] text-ink-muted underline hover:text-ink">Rafraîchir</button>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- ================= MODAL : CHOIX RELANCE ================= -->
+  <!-- MODAL CHOIX RELANCE -->
   <div x-show="relanceFor" x-cloak @keydown.escape.window="relanceFor = null" class="relance-modal-bg" @click.self="relanceFor = null">
     <div x-show="relanceFor"
          x-transition:enter="transition ease-out duration-200"
@@ -1345,14 +1557,14 @@
     </div>
   </div>
 
-  <!-- ================= TOAST V7 (avec undo + barre progression) ================= -->
+  <!-- TOAST -->
   <div x-show="toast" x-transition class="toast">
     <span class="toast-message" x-text="toast?.message"></span>
     <button x-show="!!(toast && toast.undo)" @click="cancelUndo()" class="toast-undo">Annuler</button>
     <div x-show="!!(toast && toast.undo)" class="toast-progress"></div>
   </div>
 
-  <!-- ================= FOOTER ================= -->
+  <!-- FOOTER -->
   <footer class="border-t border-line mt-16">
     <div class="footer-content max-w-[1500px] mx-auto px-6 py-8 flex items-center justify-between gap-4 text-xs text-ink-muted">
       <div class="font-mono uppercase tracking-[0.15em]">Groupe Perraud · Pilotage Flotte · démo</div>
@@ -1363,8 +1575,11 @@
 </div>
 
 <script>
-// Snapshot live via webhook n8n (Bloc S - pipeline data)
 window.__SNAPSHOT_URL__ = 'https://n8n.kalystral.com/webhook/perraud-snapshot';
+window.__ANALYSIS_URL__ = 'https://n8n.kalystral.com/webhook/perraud-analyse-depot';
+window.__CACHE_KEY__ = 'perraud_analysis_cache_v8';
+window.__CACHE_TTL_MS__ = 60 * 60 * 1000; // 1h
+window.__ANALYSIS_TIMEOUT_MS__ = 20000;
 </script>
 
 <script>
@@ -1376,18 +1591,28 @@ function dashboard() {
     selected: null,
     search: '',
     filters: { depot: '', type: '' },
-    hideTreated: true,  // masque les "résolues"
-    statusMap: {},      // {alertId: {status, engagedAt, relanceDays, relanceDate, resolvedAt}}
-    toast: null,        // V7 : {message, undo} ou null
+    hideTreated: true,
+    statusMap: {},
+    toast: null,
     _toastTimer: null,
     _pendingCommit: null,
     showAll: false,
-    relanceFor: null,   // alerte en cours de choix de relance
-    whyDepot: null,     // dépôt pour popup "Pourquoi ?"
-    nowTick: 0,         // pour rafraîchir les délais relatifs
+    relanceFor: null,
+    nowTick: 0,
 
     loading: true,
     fetchError: null,
+
+    // ============= V8 : état modale Pourquoi =============
+    whyDepot: null,
+    whyLoading: false,
+    whyError: null,
+    whyAnalysis: null,           // {synthese, confiance, recommandations}
+    whyAnalysisFromCache: false,
+    whyLoaderStep: 0,
+    whyLoaderMessage: '',
+    _whyLoaderTimer: null,
+    _whyAbortController: null,
 
     async init() {
       try {
@@ -1395,15 +1620,14 @@ function dashboard() {
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
         this.alerts = (data.alerts || []).map(a => ({
-        ...a,
-        prio: this.calcPriority(a),
-       // Source de vérité = Airtable (champs issus du snapshot modifié à l'étape 3)
-       status: a.status || 'open',
-       engagedAt: a.engagedAt || null,
-       relanceDays: a.relanceDays || null,
-       relanceDate: a.relanceDate || null,
-       resolvedAt: a.resolvedAt || null,
-}));
+          ...a,
+          prio: this.calcPriority(a),
+          status: a.status || 'open',
+          engagedAt: a.engagedAt || null,
+          relanceDays: a.relanceDays || null,
+          relanceDate: a.relanceDate || null,
+          resolvedAt: a.resolvedAt || null,
+        }));
         this.lastUpdate = data.generated_at;
         this.loadStatusFromStorage();
       } catch (e) {
@@ -1411,7 +1635,6 @@ function dashboard() {
         this.fetchError = (e && e.message) ? e.message : 'Connexion impossible au pipeline de données';
       } finally {
         this.loading = false;
-        // Tick toutes les minutes pour rafraîchir les délais
         setInterval(() => { this.nowTick++; }, 60000);
       }
     },
@@ -1440,37 +1663,26 @@ function dashboard() {
       } catch (e) {}
     },
 
-    /**
-     * Sync l'état d'une alerte vers Airtable via webhook n8n.
-     * Pattern offline-first : ne bloque jamais l'UI, log silencieusement les erreurs.
-     */
     async syncToBackend(alertId, status, extras = {}) {
       if (!alertId || !status) return false;
-
-      const payload = {
-        alertId: alertId,
-        status: status,
-        ...extras
-      };
-
+      const payload = { alertId, status, ...extras };
       try {
         const res = await fetch('https://n8n.kalystral.com/webhook/perraud-update-status', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
         });
-
         if (!res.ok) {
-          console.warn(`Sync backend failed (${res.status}) pour ${alertId}`, await res.text());
+          console.warn(`Sync backend failed (${res.status}) pour ${alertId}`);
           return false;
         }
-
         return true;
       } catch (e) {
-        console.warn('Sync backend error (network)', e);
+        console.warn('Sync backend error', e);
         return false;
       }
     },
+
     calcPriority(a) {
       let retardJours = 0;
       const m = a.message.match(/\((\d+)\s*jours?\)/);
@@ -1508,8 +1720,6 @@ function dashboard() {
 
     get visibleAlerts() {
       const list = this.filteredAlerts;
-      // hideTreated masque les "résolues" (les engagées restent visibles)
-      // V7 : on garde aussi les alertes en "pending resolve" visibles (badge)
       const filtered = this.hideTreated
         ? list.filter(a => a.status !== 'resolved' || a._pendingResolve)
         : list;
@@ -1520,7 +1730,6 @@ function dashboard() {
     },
 
     get topAlerts() {
-      // Top 3 = priorité 1 + status open uniquement
       return this.visibleAlerts.filter(a => a.prio === 1 && a.status === 'open').slice(0, 3);
     },
 
@@ -1540,9 +1749,8 @@ function dashboard() {
       return this.restAlerts.reduce((s, a) => s + a.cost, 0);
     },
 
-    // Bandeau "À relancer aujourd'hui" : alertes engagées dont la date de relance est dépassée
     get alertsToRelaunch() {
-      const _ = this.nowTick; // dépendance reactive
+      const _ = this.nowTick;
       const now = Date.now();
       return this.alerts.filter(a => {
         if (a.status !== 'engaged') return false;
@@ -1556,7 +1764,6 @@ function dashboard() {
       const open = this.alerts.filter(a => a.status === 'open');
       const engaged = this.alerts.filter(a => a.status === 'engaged');
       const resolved = this.alerts.filter(a => a.status === 'resolved');
-      // Coût d'inaction restant = open + engaged (résolues n'ont plus de coût futur)
       const remaining = [...open, ...engaged];
       const byDepot = {};
       let total = 0;
@@ -1565,20 +1772,13 @@ function dashboard() {
         total += a.cost;
       });
       const top = Object.entries(byDepot).sort((a, b) => b[1] - a[1])[0];
-
-      // Économie cumulée aujourd'hui = somme coûts des résolues
       const savedToday = resolved.reduce((s, a) => s + a.cost, 0);
-
-      // Délai moyen traitement = moyenne (resolvedAt - detectedAt) sur les résolues
       let avgDelayMs = 0;
       const withDelay = resolved.filter(a => a.resolvedAt && a.detectedAt);
       if (withDelay.length > 0) {
-        const sum = withDelay.reduce((s, a) => {
-          return s + (new Date(a.resolvedAt).getTime() - new Date(a.detectedAt).getTime());
-        }, 0);
+        const sum = withDelay.reduce((s, a) => s + (new Date(a.resolvedAt).getTime() - new Date(a.detectedAt).getTime()), 0);
         avgDelayMs = sum / withDelay.length;
       }
-
       return {
         totalCost: total,
         activeAlerts: open.length + engaged.length,
@@ -1650,6 +1850,33 @@ function dashboard() {
       return this.whyDepot.alerts.reduce((s, a) => s + a.cost, 0);
     },
 
+    // ============= V8 : highlight chiffres dans synthèse =============
+    get highlightedSynthese() {
+      if (!this.whyAnalysis || !this.whyAnalysis.synthese) return '';
+      try {
+        return this.highlightNumbers(this.whyAnalysis.synthese);
+      } catch (e) {
+        console.warn('Highlight failed, fallback raw text', e);
+        return this.escapeHtml(this.whyAnalysis.synthese);
+      }
+    },
+
+    // ============= V8 : recommandations parsées =============
+    get whyRecoCourt() {
+      if (!this.whyAnalysis || !this.whyAnalysis.recommandations) return '';
+      const txt = this.whyAnalysis.recommandations;
+      // Pattern : "Court terme : ... Moyen terme : ..."
+      const courtMatch = txt.match(/Court terme\s*:\s*([\s\S]+?)(?=Moyen terme\s*:|$)/i);
+      return courtMatch ? courtMatch[1].trim() : '';
+    },
+
+    get whyRecoMoyen() {
+      if (!this.whyAnalysis || !this.whyAnalysis.recommandations) return '';
+      const txt = this.whyAnalysis.recommandations;
+      const moyenMatch = txt.match(/Moyen terme\s*:\s*([\s\S]+)$/i);
+      return moyenMatch ? moyenMatch[1].trim() : '';
+    },
+
     get alertsByType() {
       const order = ['Carte conducteur expirée', 'FCO expirée', 'Maintenance dépassée'];
       const groups = {};
@@ -1701,8 +1928,6 @@ function dashboard() {
       return `il y a ${Math.round(diffH/24)} j`;
     },
 
-    // Classes pour rows/cards selon status
-   // ============= V7 : helpers UI =============
     isPending(a) { return a && a._pendingResolve === true; },
 
     rowClass(a) {
@@ -1725,9 +1950,7 @@ function dashboard() {
       this.showAll = false;
     },
 
-    // ============= V7 : TOAST avec undo =============
     showToast(msg) {
-      // Si un commit pending est en cours, on le commit avant d'afficher un toast simple
       if (this._pendingCommit) {
         this._pendingCommit();
         this._pendingCommit = null;
@@ -1738,13 +1961,11 @@ function dashboard() {
     },
 
     showToastWithUndo(msg, undoCallback) {
-      // Multi-clics rapides : si commit pending en attente → commit anticipé
       if (this._pendingCommit) {
         this._pendingCommit();
         this._pendingCommit = null;
       }
       if (this._toastTimer) clearTimeout(this._toastTimer);
-
       this.toast = { message: msg, undo: undoCallback };
       this._toastTimer = setTimeout(() => {
         if (this._pendingCommit) {
@@ -1756,15 +1977,11 @@ function dashboard() {
     },
 
     cancelUndo() {
-      if (this.toast && this.toast.undo) {
-        this.toast.undo();
-      }
+      if (this.toast && this.toast.undo) this.toast.undo();
       if (this._toastTimer) clearTimeout(this._toastTimer);
       this._pendingCommit = null;
       this.toast = null;
     },
-
-    // ============= STATUS V6 =============
 
     askEngage(a) {
       if (!a) return;
@@ -1787,25 +2004,13 @@ function dashboard() {
         resolvedAt: null,
       };
       this.persistStatus();
-      this.syncToBackend(a.id, 'engaged', {
-        engagedAt: a.engagedAt,
-        relanceDate: a.relanceDate
-      });
+      this.syncToBackend(a.id, 'engaged', { engagedAt: a.engagedAt, relanceDate: a.relanceDate });
       this.relanceFor = null;
       this.showToast(`Reporté · à traiter ${this.relanceDate(days)}`);
     },
 
-   /**
-     * V7 : markResolved avec fenêtre undo de 5s.
-     * Phase 1 : UI bascule en "pending resolve" (visuel immédiat, badge "En attente")
-     * Phase 2 : commit définitif (sync + localStorage) après 5s OU si écrasé par nouveau toast
-     * Phase 3 : si "Annuler" cliqué dans les 5s → restore état précédent
-     * Sécurité : refresh page pendant les 5s = action annulée par défaut (pas de persist)
-     */
     markResolved(a) {
       if (!a) return;
-
-      // Snapshot état précédent pour undo
       const previousState = {
         status: a.status,
         engagedAt: a.engagedAt,
@@ -1813,16 +2018,13 @@ function dashboard() {
         relanceDate: a.relanceDate,
         resolvedAt: a.resolvedAt,
       };
-
-      // Phase 1 : UI bascule visuellement
       const now = new Date();
       a.status = 'resolved';
       a.resolvedAt = now.toISOString();
       a._pendingResolve = true;
 
-      // Phase 2 : fonction de commit définitif (appelée à T+5s ou par écrasement)
       const commitFn = () => {
-        if (!a._pendingResolve) return; // déjà annulé
+        if (!a._pendingResolve) return;
         delete a._pendingResolve;
         this.statusMap[a.id] = {
           status: 'resolved',
@@ -1835,7 +2037,6 @@ function dashboard() {
         this.syncToBackend(a.id, 'resolved', { resolvedAt: a.resolvedAt });
       };
 
-      // Phase 3 : fonction undo (appelée si "Annuler" cliqué)
       const undoFn = () => {
         delete a._pendingResolve;
         a.status = previousState.status;
@@ -1862,9 +2063,8 @@ function dashboard() {
       this.showToast('Action annulée');
     },
 
-   undoResolved(a) {
+    undoResolved(a) {
       if (!a) return;
-      // V7 : si encore en pending, on annule sans toucher au backend
       if (a._pendingResolve) {
         delete a._pendingResolve;
       }
@@ -1885,10 +2085,7 @@ function dashboard() {
       }
       this.persistStatus();
       if (a.engagedAt) {
-        this.syncToBackend(a.id, 'engaged', {
-          engagedAt: a.engagedAt,
-          relanceDate: a.relanceDate
-        });
+        this.syncToBackend(a.id, 'engaged', { engagedAt: a.engagedAt, relanceDate: a.relanceDate });
       } else {
         this.syncToBackend(a.id, 'open');
       }
@@ -1952,6 +2149,222 @@ Merci,`
         this.showToast(url);
       }
     },
+
+    // ============= V8 : POURQUOI ? (live Anthropic via n8n) =============
+
+    async openWhy(depot) {
+      if (!depot) return;
+      this.whyDepot = depot;
+      this.whyAnalysis = null;
+      this.whyError = null;
+      this.whyAnalysisFromCache = false;
+
+      // Cache check
+      const cached = this.getCachedAnalysis(depot.name);
+      if (cached) {
+        this.whyAnalysis = cached;
+        this.whyAnalysisFromCache = true;
+        return;
+      }
+
+      // Fetch live
+      await this.fetchAnalysis(depot.name);
+    },
+
+    closeWhy() {
+      // Annule le fetch en cours si modale fermée
+      if (this._whyAbortController) {
+        this._whyAbortController.abort();
+        this._whyAbortController = null;
+      }
+      this.stopLoaderMessages();
+      this.whyDepot = null;
+      this.whyLoading = false;
+      this.whyError = null;
+      this.whyAnalysis = null;
+      this.whyAnalysisFromCache = false;
+    },
+
+    async retryWhy() {
+      if (!this.whyDepot) return;
+      // Invalide le cache de ce dépôt et refetch
+      this.invalidateCache(this.whyDepot.name);
+      this.whyAnalysisFromCache = false;
+      await this.fetchAnalysis(this.whyDepot.name);
+    },
+
+    async fetchAnalysis(depotName) {
+      this.whyLoading = true;
+      this.whyError = null;
+      this.whyAnalysis = null;
+
+      // Loader narratif
+      const nbAlertes = this.whyDepot ? this.whyDepot.alerts.length : 0;
+      this.startLoaderMessages(nbAlertes);
+
+      // AbortController pour cancel propre
+      this._whyAbortController = new AbortController();
+      const timeoutId = setTimeout(() => {
+        if (this._whyAbortController) this._whyAbortController.abort();
+      }, window.__ANALYSIS_TIMEOUT_MS__);
+
+      try {
+        const url = `${window.__ANALYSIS_URL__}?depot=${encodeURIComponent(depotName)}`;
+        const res = await fetch(url, {
+          method: 'GET',
+          cache: 'no-store',
+          signal: this._whyAbortController.signal
+        });
+
+        clearTimeout(timeoutId);
+
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+
+        // Format attendu : {success, depot, synthese, confiance, recommandations, generated_at, id_analyse}
+        if (!data.success) {
+          throw new Error(data.message || 'Réponse invalide');
+        }
+
+        const analysis = {
+          synthese: data.synthese || '',
+          confiance: data.confiance || 'Faible',
+          recommandations: data.recommandations || '',
+          generated_at: data.generated_at || new Date().toISOString(),
+        };
+
+        this.whyAnalysis = analysis;
+        this.setCachedAnalysis(depotName, analysis);
+      } catch (e) {
+        if (e.name === 'AbortError') {
+          // Soit timeout, soit fermeture modale
+          if (this.whyDepot) {
+            this.whyError = 'L\'analyse de ce dépôt prend plus de temps que prévu (volume d\'alertes important). Réessaye dans un instant.';
+          }
+        } else {
+          console.error('Fetch analysis failed', e);
+          this.whyError = 'Connexion impossible. Vérifie le réseau.';
+        }
+      } finally {
+        clearTimeout(timeoutId);
+        this._whyAbortController = null;
+        this.stopLoaderMessages();
+        this.whyLoading = false;
+      }
+    },
+
+    // Loader narratif : 6 messages qui défilent (couvre les gros dépôts type Lyon-Vénissieux 17 alertes)
+    startLoaderMessages(nbAlertes) {
+      const messages = [
+        `Lecture des ${nbAlertes} alertes du dépôt…`,
+        'Analyse des patterns récurrents…',
+        'Identification des conducteurs concernés…',
+        'Pondération du coût d\'inaction par type…',
+        'Hiérarchisation des cas critiques…',
+        'Génération des recommandations…',
+      ];
+      this.whyLoaderStep = 0;
+      this.whyLoaderMessage = messages[0];
+      let i = 0;
+      this._whyLoaderTimer = setInterval(() => {
+        i = (i + 1) % messages.length;
+        this.whyLoaderStep = i;
+        this.whyLoaderMessage = messages[i];
+      }, 1400);
+    },
+
+    stopLoaderMessages() {
+      if (this._whyLoaderTimer) {
+        clearInterval(this._whyLoaderTimer);
+        this._whyLoaderTimer = null;
+      }
+      this.whyLoaderStep = 0;
+      this.whyLoaderMessage = '';
+    },
+
+    // ============= V8 : Cache localStorage =============
+
+    getCachedAnalysis(depotName) {
+      try {
+        const raw = localStorage.getItem(window.__CACHE_KEY__);
+        if (!raw) return null;
+        const cache = JSON.parse(raw);
+        const entry = cache[depotName];
+        if (!entry) return null;
+        const age = Date.now() - entry.cachedAt;
+        if (age > window.__CACHE_TTL_MS__) {
+          // Expiré
+          delete cache[depotName];
+          localStorage.setItem(window.__CACHE_KEY__, JSON.stringify(cache));
+          return null;
+        }
+        return entry.analysis;
+      } catch (e) {
+        return null;
+      }
+    },
+
+    setCachedAnalysis(depotName, analysis) {
+      try {
+        const raw = localStorage.getItem(window.__CACHE_KEY__);
+        const cache = raw ? JSON.parse(raw) : {};
+        cache[depotName] = {
+          cachedAt: Date.now(),
+          analysis: analysis,
+        };
+        localStorage.setItem(window.__CACHE_KEY__, JSON.stringify(cache));
+      } catch (e) {}
+    },
+
+    invalidateCache(depotName) {
+      try {
+        const raw = localStorage.getItem(window.__CACHE_KEY__);
+        if (!raw) return;
+        const cache = JSON.parse(raw);
+        delete cache[depotName];
+        localStorage.setItem(window.__CACHE_KEY__, JSON.stringify(cache));
+      } catch (e) {}
+    },
+
+    // ============= V8 : Highlight chiffres dans synthèse =============
+
+    escapeHtml(str) {
+      if (!str) return '';
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    },
+
+    highlightNumbers(text) {
+      if (!text) return '';
+      let html = this.escapeHtml(text);
+
+      // 1. Durées en jours : >60j = critique (rouge), >30j = bold normal, ≤30j = pas de highlight
+      html = html.replace(/(\d+)\s*(jours?)\b/g, (match, num) => {
+        const n = parseInt(num);
+        if (n > 60) return `<span class="num-critical">${match}</span>`;
+        if (n > 30) return `<span class="num-highlight">${match}</span>`;
+        return match;
+      });
+
+      // 2. Coûts en € : toujours bolder (impactant pour Vincent)
+      html = html.replace(/(\d[\d\s ]*\d|\d)\s*€/g, '<span class="num-highlight">$&</span>');
+
+      // 3. Pourcentages : seulement ≥ 80% (signal de pattern dominant)
+      html = html.replace(/(\d+(?:[.,]\d+)?)\s*%/g, (match, num) => {
+        const n = parseFloat(num.replace(',', '.'));
+        if (n >= 80) return `<span class="num-highlight">${match}</span>`;
+        return match;
+      });
+
+      // Kilométrages : volontairement pas de highlight (alourdit la lecture)
+
+      return html;
+    },
+
   };
 }
 </script>
